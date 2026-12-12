@@ -10,7 +10,25 @@ LRESULT CALLBACK WindowProc(
     WPARAM wParam,
     LPARAM lParam
 ) {
-    //
+    switch (uMsg) {
+        case WM_ERASEBKGND: {
+            return 1;
+        }
+
+        case WM_PAINT: {
+            PAINTSTRUCT ps;
+            HDC hdc = BeginPaint(hwnd, &ps);
+            FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
+            EndPaint(hwnd, &ps);
+            return 0;
+        }
+
+        case WM_DESTROY: {
+            PostQuitMessage(0);
+            return 0;
+        }
+    }
+    return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
 int WINAPI wWinMain(
@@ -19,7 +37,7 @@ int WINAPI wWinMain(
     PWSTR pCmdLine,
     int nCmdShow
 ) {
-    const wchar_t CLASS_NAME[] = L"peekmessage_sample_class";
+    const wchar_t CLASS_NAME[] = L"PeekMessage Sample Class";
 
     WNDCLASS wc = {};
     wc.lpfnWndProc = WindowProc;
@@ -32,10 +50,10 @@ int WINAPI wWinMain(
         return 0;
     }
 
-    HWND hwnd = CreateWindowEX(
+    HWND hwnd = CreateWindowEx(
         0,
         CLASS_NAME,
-        L"peekmessage sample",
+        L"PeekMessage Sample",
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT,
         600, 450,
@@ -54,7 +72,7 @@ int WINAPI wWinMain(
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         } else {
-            //
+            Sleep(1);
         }
     }
 

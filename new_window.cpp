@@ -72,10 +72,10 @@ int WINAPI wWinMain(
     HWND hwnd = CreateWindowEx(
         0,                              // 拡張スタイル
         CLASS_NAME,                     // ウィンドウクラス名
-        L"VS Code & MSVC Window",       // ウィンドウタイトル
+        L"New Window",       // ウィンドウタイトル
         WS_OVERLAPPEDWINDOW,            // ウィンドウスタイル
         CW_USEDEFAULT, CW_USEDEFAULT,   // 表示位置 (X, Y)
-        1200, 800,                       // サイズ (幅, 高さ)
+        600, 450,                       // サイズ (幅, 高さ)
         NULL, NULL, hInstance, NULL
     );
 
@@ -93,5 +93,5 @@ int WINAPI wWinMain(
         DispatchMessage(&msg);
     }
 
-    return 0;
+    return (int)msg.wParam;
 }
