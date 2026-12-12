@@ -4,6 +4,10 @@
 
 #include <windows.h>
 
+int x = 0;
+int y = 256;
+int speed = 4;
+
 LRESULT CALLBACK WindowProc(
     HWND hwnd,
     UINT uMsg,
@@ -18,7 +22,29 @@ LRESULT CALLBACK WindowProc(
         case WM_PAINT: {
             PAINTSTRUCT ps;
             HDC hdc = BeginPaint(hwnd, &ps);
-            FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
+
+            RECT clientRect;
+            GetClientRect(hwnd, &clientRect);
+            int width = clientRect.right - clientRect.left;
+            int height = clientRect.bottom - clientRect.top;
+
+            HDC memDC = CreateCompatibleDC(hdc);
+            HBITMAP memBitmap = CreateCompatibleBitmap(hdc, width, height);
+            HBITMAP oldBitmap = (HBITMAP)SelectObject(memDC, memBitmap);
+
+            FillRect(memDC, &clientRect, (HBRUSH)(COLOR_WINDOW + 1));
+
+            RECT box = { x, y, x + 128, y + 128 };
+            HBRUSH redBrush = CreateSolidBrush(RGB(255, 0, 0));
+            FillRect(memDC, &box, redBrush);
+            DeleteObject(redBrush);
+
+            BitBlt(hdc, 0, 0, width, height, memDC, 0, 0, SRCCOPY);
+
+            SelectObject(memDC, oldBitmap);
+            DeleteObject(memBitmap);
+            DeleteDC(memDC);
+
             EndPaint(hwnd, &ps);
             return 0;
         }
@@ -72,7 +98,20 @@ int WINAPI wWinMain(
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         } else {
-            Sleep(1);
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+
+            x += speed;
+            if (x + 128 > rc.right) {
+                x = rc.right - 128;
+                speed = -speed;
+            } else if (x < 0) {
+                x = 0;
+                speed = -speed;
+            }
+
+            InvalidateRect(hwnd, NULL, FALSE);
+            Sleep(16);
         }
     }
 
