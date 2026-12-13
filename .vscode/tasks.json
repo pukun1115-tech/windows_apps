@@ -27,12 +27,6 @@
                 "isDefault": true
             },
             "detail": "pu Build active c/c++ file."
-        },
-        {
-            "label": "pu Run new_window.exe",
-            "type": "process",
-            "command": "${workspaceFolder}\\new_window.exe",
-            "problemMatcher": []
         }
     ]
 }

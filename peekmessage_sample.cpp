@@ -6,7 +6,7 @@
 
 int x = 0;
 int y = 256;
-int speed = 4;
+int speed = 5;
 
 LRESULT CALLBACK WindowProc(
     HWND hwnd,
@@ -34,7 +34,7 @@ LRESULT CALLBACK WindowProc(
 
             FillRect(memDC, &clientRect, (HBRUSH)(COLOR_WINDOW + 1));
 
-            RECT box = { x, y, x + 128, y + 128 };
+            RECT box = { x - 8, y - 8, x + 8, y + 8 };
             HBRUSH redBrush = CreateSolidBrush(RGB(255, 0, 0));
             FillRect(memDC, &box, redBrush);
             DeleteObject(redBrush);
@@ -92,26 +92,36 @@ int WINAPI wWinMain(
 
     ShowWindow(hwnd, nCmdShow);
 
+    LARGE_INTEGER freq, prevTime, currTime;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&prevTime);
+
+    const double targetFPS = 60.0;
+    const double frameTime = 1.0 / targetFPS;
+
     MSG msg = {};
     while (msg.message != WM_QUIT) {
         if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         } else {
-            RECT rc;
-            GetClientRect(hwnd, &rc);
+            QueryPerformanceCounter(&currTime);
+            double elapsed = (double)(currTime.QuadPart - prevTime.QuadPart) / freq.QuadPart;
+            if (elapsed >= frameTime) {
+                prevTime = currTime;
 
-            x += speed;
-            if (x + 128 > rc.right) {
-                x = rc.right - 128;
-                speed = -speed;
-            } else if (x < 0) {
-                x = 0;
-                speed = -speed;
+                if (GetForegroundWindow() == hwnd) {
+                    if (GetAsyncKeyState('W') & 0x8000) y -= speed;
+                    if (GetAsyncKeyState('S') & 0x8000) y += speed;
+                    if (GetAsyncKeyState('D') & 0x8000) x += speed;
+                    if (GetAsyncKeyState('A') & 0x8000) x -= speed;
+                }
+
+                InvalidateRect(hwnd, NULL, FALSE);
+                UpdateWindow(hwnd);
+            } else {
+                Sleep(1);
             }
-
-            InvalidateRect(hwnd, NULL, FALSE);
-            Sleep(16);
         }
     }
 
